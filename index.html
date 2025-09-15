@@ -2,144 +2,76 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>BuckFinders 3D Deer</title>
+  <title>BuckFinders 3D Deer (Pins + Vitals)</title>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-
-  <!-- model-viewer (Google) -->
   <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
-
   <style>
-    html, body {
-      height: 100%;
-      margin: 0;
-      background: #000;
-      color: #fff;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-    }
-    model-viewer {
-      width: 100%;
-      height: 100%;
-      --poster-color: transparent;
-      --progress-bar-color: #ff3b3b;
-    }
+    html, body { height:100%; margin:0; background:#000; color:#fff; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; }
+    model-viewer { width:100%; height:100%; --poster-color:transparent; --progress-bar-color:#ff3b3b; }
 
-    /* ===== Pins (red rod) ===== */
+    /* Single red rod pin */
     .pin {
+      position: relative;
       width: 6px;
       height: 120px;            /* rod length */
-      background: #ff2a2a;      /* bright red */
-      border-radius: 3px;
-      box-shadow: 0 0 10px rgba(255,40,40,0.7);
-      transform: translate(-50%, -100%); /* bottom sits on the surface point */
+      background:#ff2a2a;
+      border-radius:3px;
+      box-shadow:0 0 10px rgba(255,40,40,0.8);
+      transform: translate(-50%,-100%); /* base sits on surface */
+      touch-action:none;
     }
-    .pin::after {               /* little cap at the base */
-      content: "";
-      position: absolute;
-      left: 50%;
-      bottom: -6px;
-      transform: translateX(-50%);
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #ff2a2a;
-      box-shadow: 0 0 8px rgba(255,40,40,0.7);
+    .pin::after { /* base dot */
+      content:"";
+      position:absolute; left:50%; bottom:-6px; transform:translateX(-50%);
+      width:12px; height:12px; border-radius:50%; background:#ff2a2a; box-shadow:0 0 8px rgba(255,40,40,0.8);
     }
 
-    /* ===== Vitals (approximate overlays) ===== */
+    /* Color-coded vitals (hotspots glued to surface) */
     .vital {
-      border-radius: 50%;
-      opacity: 0.35;
-      transform: translate(-50%, -50%);
-      pointer-events: none; /* let taps fall through */
-      box-shadow: 0 0 12px rgba(0,0,0,0.4) inset, 0 0 12px currentColor;
+      border-radius:50%; opacity:.35; transform:translate(-50%,-50%); pointer-events:none;
+      box-shadow:0 0 12px rgba(0,0,0,.4) inset, 0 0 12px currentColor;
     }
-    .vital.heart  { width: 140px; height: 110px; color: #ff4d4d; background: #ff4d4d; }
-    .vital.lungs  { width: 220px; height: 160px; color: #4da6ff; background: #4da6ff; }
-    .vital.liver  { width: 160px; height: 120px; color: #ffd24d; background: #ffd24d; }
+    .vital.heart { width:140px; height:110px; color:#ff4d4d; background:#ff4d4d; }
+    .vital.lungs { width:230px; height:170px; color:#4da6ff; background:#4da6ff; }
+    .vital.liver { width:170px; height:125px; color:#ffd24d; background:#ffd24d; }
 
-    /* ===== UI overlay ===== */
+    /* UI */
     .ui {
-      position: fixed;
-      left: 12px;
-      bottom: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      z-index: 10;
+      position:fixed; left:12px; bottom:12px; display:flex; flex-wrap:wrap; gap:8px; z-index:10;
     }
     .ui button, .ui label {
-      background: rgba(20,20,20,0.75);
-      border: 1px solid rgba(255,255,255,0.2);
-      color: #fff;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-      backdrop-filter: blur(6px);
+      background: rgba(20,20,20,.75);
+      border:1px solid rgba(255,255,255,.2);
+      color:#fff; border-radius:8px; padding:10px 12px; font-size:14px; backdrop-filter:blur(6px);
     }
-    .ui button.active {
-      border-color: #ff2a2a;
-      box-shadow: 0 0 0 2px rgba(255,42,42,0.2) inset;
-    }
+    .ui button.active { border-color:#ff2a2a; box-shadow:0 0 0 2px rgba(255,42,42,.2) inset; }
     .legend {
-      position: fixed;
-      right: 12px;
-      bottom: 12px;
-      background: rgba(20,20,20,0.75);
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-      backdrop-filter: blur(6px);
+      position:fixed; right:12px; bottom:12px; background:rgba(20,20,20,.75);
+      border:1px solid rgba(255,255,255,.2); border-radius:8px; padding:10px 12px; font-size:14px; backdrop-filter:blur(6px);
     }
-    .swatch {
-      display: inline-block;
-      width: 12px; height: 12px;
-      border-radius: 50%;
-      margin-right: 6px;
-      vertical-align: -1px;
-    }
-    .swatch.heart { background:#ff4d4d; }
-    .swatch.lungs { background:#4da6ff; }
-    .swatch.liver { background:#ffd24d; }
+    .swatch { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+    .swatch.heart{background:#ff4d4d;} .swatch.lungs{background:#4da6ff;} .swatch.liver{background:#ffd24d;}
   </style>
 </head>
 <body>
 
-  <!-- The Viewer -->
-  <model-viewer id="viewer"
+  <model-viewer id="mv"
     src="https://raw.githubusercontent.com/limbhanger1977-sudo/Buckfinders-3D/08b82c1bbde8adfdb3180cdb0a9d79955dbc40a7/BuckFinders_Deer.glb"
-    camera-controls
-    auto-rotate
-    exposure="1"
-    shadow-intensity="0.6"
-    environment-image="neutral"
-    ar
-    ar-modes="webxr scene-viewer quick-look">
+    camera-controls auto-rotate exposure="1" shadow-intensity="0.6" environment-image="neutral"
+    ar ar-modes="webxr scene-viewer quick-look">
 
-    <!-- Entrance pin -->
-    <div id="entrance" class="pin" slot="hotspot-entrance"
-      data-position="0 0 0" data-normal="0 1 0" style="display:none;"></div>
+    <!-- One controllable pin -->
+    <div id="pin" class="pin" slot="hotspot-pin" data-position="0 0 0" data-normal="0 1 0" style="display:none;"></div>
 
-    <!-- Exit pin -->
-    <div id="exit" class="pin" slot="hotspot-exit"
-      data-position="0 0 0" data-normal="0 1 0" style="display:none;"></div>
-
-    <!-- Vitals (approximate positions; you can move them the same way as pins if you want) -->
-    <div id="vital-heart" class="vital heart"  slot="hotspot-heart"
-      data-position="0.12 0.95 -0.35" data-normal="0 1 0" style="display:none;"></div>
-
-    <div id="vital-lungs" class="vital lungs"  slot="hotspot-lungs"
-      data-position="0.10 1.05 -0.30" data-normal="0 1 0" style="display:none;"></div>
-
-    <div id="vital-liver" class="vital liver"  slot="hotspot-liver"
-      data-position="-0.10 0.95 -0.30" data-normal="0 1 0" style="display:none;"></div>
+    <!-- Vitals (we’ll snap these to the mesh at load so they “stick”) -->
+    <div id="v-heart" class="vital heart" slot="hotspot-heart" data-position="0 0 0" data-normal="0 1 0" style="display:none;"></div>
+    <div id="v-lungs" class="vital lungs" slot="hotspot-lungs" data-position="0 0 0" data-normal="0 1 0" style="display:none;"></div>
+    <div id="v-liver" class="vital liver" slot="hotspot-liver" data-position="0 0 0" data-normal="0 1 0" style="display:none;"></div>
   </model-viewer>
 
-  <!-- UI -->
   <div class="ui">
-    <button id="mode-entrance" class="active" title="Tap deer to place entrance pin">Place Entrance</button>
-    <button id="mode-exit" title="Tap deer to place exit pin">Place Exit</button>
-    <button id="clear-pins" title="Remove both pins">Clear Pins</button>
+    <button id="mode-pin" class="active" title="Tap deer to place/move pin">Place / Move Pin</button>
+    <button id="clear-pin" title="Remove pin">Clear Pin</button>
     <label><input type="checkbox" id="toggle-vitals" /> Show Vitals</label>
   </div>
 
@@ -150,64 +82,108 @@
   </div>
 
   <script>
-    const mv = document.getElementById('viewer');
-    const entranceEl = document.getElementById('entrance');
-    const exitEl = document.getElementById('exit');
-
-    // Which pin are we placing?
-    let mode = 'entrance';
-    const btnEntrance = document.getElementById('mode-entrance');
-    const btnExit = document.getElementById('mode-exit');
-    const btnClear = document.getElementById('clear-pins');
+    const mv = document.getElementById('mv');
+    const pinEl = document.getElementById('pin');
+    const btnModePin = document.getElementById('mode-pin');
+    const btnClear = document.getElementById('clear-pin');
     const toggleVitals = document.getElementById('toggle-vitals');
 
-    btnEntrance.addEventListener('click', () => {
-      mode = 'entrance';
-      btnEntrance.classList.add('active');
-      btnExit.classList.remove('active');
-    });
-    btnExit.addEventListener('click', () => {
-      mode = 'exit';
-      btnExit.classList.add('active');
-      btnEntrance.classList.remove('active');
-    });
-    btnClear.addEventListener('click', () => {
-      entranceEl.style.display = 'none';
-      exitEl.style.display = 'none';
+    let pinMode = true; // tap to place/move when true
+    btnModePin.addEventListener('click', () => {
+      pinMode = !pinMode;
+      btnModePin.classList.toggle('active', pinMode);
     });
 
-    // Toggle vitals overlays
+    btnClear.addEventListener('click', () => { pinEl.style.display = 'none'; });
+
+    // Place/move pin by tapping the deer
+    function screenToHit(e){
+      const r = mv.getBoundingClientRect();
+      const cx = (e.touches?.[0]?.clientX ?? e.clientX) - r.left;
+      const cy = (e.touches?.[0]?.clientY ?? e.clientY) - r.top;
+      return mv.positionAndNormalFromPoint(cx, cy);
+    }
+
+    mv.addEventListener('click', (e) => {
+      if (!pinMode) return;
+      const hit = screenToHit(e);
+      if (!hit) return;
+      const p = hit.position, n = hit.normal;
+      pinEl.dataset.position = `${p.x} ${p.y} ${p.z}`;
+      pinEl.dataset.normal   = `${n.x} ${n.y} ${n.z}`;
+      pinEl.style.display = 'block';
+    }, {passive:true});
+
+    // Optional: drag-to-move (press and move finger)
+    let dragging = false;
+    mv.addEventListener('pointerdown', (e) => {
+      if (!pinMode) return;
+      dragging = true;
+      mv.setPointerCapture(e.pointerId);
+    });
+    mv.addEventListener('pointermove', (e) => {
+      if (!dragging || !pinMode) return;
+      const hit = screenToHit(e);
+      if (!hit) return;
+      const p = hit.position, n = hit.normal;
+      pinEl.dataset.position = `${p.x} ${p.y} ${p.z}`;
+      pinEl.dataset.normal   = `${n.x} ${n.y} ${n.z}`;
+      pinEl.style.display = 'block';
+    });
+    mv.addEventListener('pointerup',   () => { dragging = false; });
+    mv.addEventListener('pointercancel', () => { dragging = false; });
+
+    // ---- Make vitals “stick” to the deer surface ----
+    // We raycast at approximate chest spots after the model loads.
+    function tryPlaceAtViewport(u, v) {
+      const rect = mv.getBoundingClientRect();
+      const x = rect.left + u * rect.width;
+      const y = rect.top  + v * rect.height;
+      const hit = mv.positionAndNormalFromPoint(x - rect.left, y - rect.top);
+      return hit;
+    }
+
+    function setHotspot(el, hit){
+      const p = hit.position, n = hit.normal;
+      el.dataset.position = `${p.x} ${p.y} ${p.z}`;
+      el.dataset.normal   = `${n.x} ${n.y} ${n.z}`;
+      el.style.display = 'block';
+    }
+
+    mv.addEventListener('load', () => {
+      // Side-ish view first to improve chest hits
+      mv.cameraOrbit = "90deg 85deg 2m";  // azimuth, elevation, radius
+      mv.jumpCameraToGoal();
+
+      // Try multiple likely chest screen positions to get good surface hits
+      const chestSpots = [
+        [0.62, 0.48], [0.58, 0.45], [0.66, 0.50], // right-lung/heart area
+        [0.55, 0.52], [0.60, 0.55], [0.50, 0.50]
+      ];
+
+      // HEART
+      for (const [u,v] of chestSpots) {
+        const h = tryPlaceAtViewport(u,v);
+        if (h) { setHotspot(document.getElementById('v-heart'), h); break; }
+      }
+      // LUNGS (slightly higher/back)
+      for (const [u,v] of chestSpots) {
+        const h = tryPlaceAtViewport(u+0.02, v-0.05);
+        if (h) { setHotspot(document.getElementById('v-lungs'), h); break; }
+      }
+      // LIVER (slightly lower/back on offside)
+      for (const [u,v] of chestSpots) {
+        const h = tryPlaceAtViewport(u-0.12, v+0.04);
+        if (h) { setHotspot(document.getElementById('v-liver'), h); break; }
+      }
+    });
+
+    // Toggle vitals on/off
     toggleVitals.addEventListener('change', (e) => {
       const show = e.target.checked ? 'block' : 'none';
-      document.getElementById('vital-heart').style.display = show;
-      document.getElementById('vital-lungs').style.display = show;
-      document.getElementById('vital-liver').style.display = show;
-    });
-
-    // Tap/click to place selected pin
-    mv.addEventListener('click', async (e) => {
-      // Convert the click to a 3D position on the deer
-      const rect = mv.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const hit = mv.positionAndNormalFromPoint(x, y);
-
-      if (!hit) return; // missed the model
-
-      const { position, normal } = hit;
-      // model-viewer wants space-separated string coords
-      const posStr = `${position.x} ${position.y} ${position.z}`;
-      const norStr = `${normal.x} ${normal.y} ${normal.z}`;
-
-      if (mode === 'entrance') {
-        entranceEl.dataset.position = posStr;
-        entranceEl.dataset.normal = norStr;
-        entranceEl.style.display = 'block';
-      } else {
-        exitEl.dataset.position = posStr;
-        exitEl.dataset.normal = norStr;
-        exitEl.style.display = 'block';
-      }
+      document.getElementById('v-heart').style.display = show;
+      document.getElementById('v-lungs').style.display = show;
+      document.getElementById('v-liver').style.display = show;
     });
   </script>
 </body>
